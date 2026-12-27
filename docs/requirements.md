@@ -154,18 +154,18 @@ code-quality configurations.
 
 ## 5. Technical Stack
 
-| Technology            | Purpose                       |
-| --------------------- | ----------------------------- |
-| Node.js               | Runtime                       |
-| JavaScript ES Modules | Module system                 |
-| Commander.js          | CLI command handling          |
-| @inquirer/prompts     | Interactive prompts           |
-| picocolors            | Terminal colors               |
-| ora                   | Loading indicators            |
-| execa                 | Package manager execution     |
-| ESLint                | Code quality                  |
-| Prettier              | Code formatting               |
-| Node.js Test Runner   | Automated testing             |
+| Technology            | Purpose                   |
+| --------------------- | ------------------------- |
+| Node.js               | Runtime                   |
+| JavaScript ES Modules | Module system             |
+| Commander.js          | CLI command handling      |
+| @inquirer/prompts     | Interactive prompts       |
+| picocolors            | Terminal colors           |
+| ora                   | Loading indicators        |
+| execa                 | Package manager execution |
+| ESLint                | Code quality              |
+| Prettier              | Code formatting           |
+| Node.js Test Runner   | Automated testing         |
 
 **Template distribution:** Starter templates are bundled inside the
 npm package for v1. No GitHub download happens at runtime.
@@ -264,15 +264,15 @@ up to date with each DemonKit release.
 
 ## 7. Risks
 
-| ID | Risk | Mitigation |
-| -- | ---- | ---------- |
-| R1 | npm never publishes files named `.gitignore`, so templates would be generated without one. | Store it as `_gitignore` in the template and rename it during generation (same approach as `create-vite`). |
-| R2 | Accidentally using APIs newer than Node 22. | CI test matrix on Node 22/24/26 (see 6.4). |
-| R3 | Template `node_modules/` or build output accidentally published. | Use the `files` field in `package.json` + verify with `npm pack --dry-run` (Milestone 10). |
-| R4 | Unsafe project names (`../x`, absolute paths, invalid npm names). | Validate the name and check that the resolved path stays inside the current folder. |
-| R5 | Windows: package managers are `.cmd` files and spawn differently. | Use `execa` with argument arrays, no shell strings. |
-| R6 | Chosen package manager not installed (e.g. pnpm, bun). | Check `<pm> --version` before installing; if it fails, skip install and print instructions. |
-| R7 | Interrupted generation (Ctrl+C, error) leaves a half-created project. | Track whether DemonKit created the folder; only clean up folders it created. |
+| ID  | Risk                                                                                       | Mitigation                                                                                                 |
+| --- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| R1  | npm never publishes files named `.gitignore`, so templates would be generated without one. | Store it as `_gitignore` in the template and rename it during generation (same approach as `create-vite`). |
+| R2  | Accidentally using APIs newer than Node 22.                                                | CI test matrix on Node 22/24/26 (see 6.4).                                                                 |
+| R3  | Template `node_modules/` or build output accidentally published.                           | Use the `files` field in `package.json` + verify with `npm pack --dry-run` (Milestone 10).                 |
+| R4  | Unsafe project names (`../x`, absolute paths, invalid npm names).                          | Validate the name and check that the resolved path stays inside the current folder.                        |
+| R5  | Windows: package managers are `.cmd` files and spawn differently.                          | Use `execa` with argument arrays, no shell strings.                                                        |
+| R6  | Chosen package manager not installed (e.g. pnpm, bun).                                     | Check `<pm> --version` before installing; if it fails, skip install and print instructions.                |
+| R7  | Interrupted generation (Ctrl+C, error) leaves a half-created project.                      | Track whether DemonKit created the folder; only clean up folders it created.                               |
 
 ## 8. Initial Repository Structure
 
