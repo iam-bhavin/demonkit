@@ -1,4 +1,7 @@
 #!/usr/bin/env node
 import { run } from "../src/index.js";
 
-run();
+run().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
