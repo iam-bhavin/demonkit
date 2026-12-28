@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 
 import {
   frameworks,
@@ -49,4 +50,25 @@ test("getStarters returns starters for a known framework", () => {
 
 test("getStarters throws for an unknown framework", () => {
   assert.throws(() => getStarters("vue"), /Unknown framework/);
+});
+
+test("every starter folder is template-ready", () => {
+  const startersDir = new URL("../../starters/", import.meta.url);
+
+  for (const starter of frameworks.flatMap((framework) => framework.starters)) {
+    const starterDir = new URL(`${starter.path}/`, startersDir);
+
+    assert.ok(
+      existsSync(new URL("package.json", starterDir)),
+      `${starter.id}: missing package.json`,
+    );
+    assert.ok(
+      existsSync(new URL("_gitignore", starterDir)),
+      `${starter.id}: missing _gitignore`,
+    );
+    assert.ok(
+      !existsSync(new URL(".gitignore", starterDir)),
+      `${starter.id}: rename .gitignore to _gitignore (npm drops .gitignore on publish)`,
+    );
+  }
 });

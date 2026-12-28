@@ -1,16 +1,74 @@
-# React + Vite
+# React + Vite + Tailwind Starter
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Created with [DemonKit](https://github.com/iam-bhavin/demonkit).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- [React](https://react.dev) 19 + [Vite](https://vite.dev)
+- [Tailwind CSS](https://tailwindcss.com) v4
+- [React Router](https://reactrouter.com)
+- [Lucide](https://lucide.dev) icons
+- ESLint + Prettier (with Tailwind class sorting)
 
-## React Compiler
+Requires Node.js 22.22 or newer.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Scripts
 
-## Expanding the ESLint configuration
+| Command                | Description                       |
+| ---------------------- | --------------------------------- |
+| `npm run dev`          | Start the development server      |
+| `npm run build`        | Build for production into `dist/` |
+| `npm run preview`      | Preview the production build      |
+| `npm run lint`         | Check code with ESLint            |
+| `npm run format`       | Format all files with Prettier    |
+| `npm run format:check` | Check formatting without changing |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Using pnpm, yarn or bun? Replace `npm run` with `pnpm`, `yarn` or `bun run`.
+
+## Project structure
+
+```text
+public/          Static files served as-is
+src/
+  App.jsx        Home page, start editing here
+  main.jsx       App entry point and routes
+  index.css      Tailwind CSS entry point
+```
+
+## Adding a page
+
+1. Create a component, for example `src/About.jsx`.
+2. Add a route in `src/main.jsx`:
+
+```jsx
+const router = createBrowserRouter([
+  { path: "/", element: <App /> },
+  { path: "/about", element: <About /> },
+]);
+```
+
+3. Link to it with `<Link to="/about">About</Link>` from `react-router`.
+
+## Icons
+
+Browse icons at [lucide.dev/icons](https://lucide.dev/icons) and import them by name:
+
+```jsx
+import { ArrowRight } from "lucide-react";
+
+<ArrowRight className="size-5" />;
+```
+
+## Deployment
+
+Run `npm run build` and deploy the `dist/` folder.
+
+This app uses client-side routing, so your host must serve `index.html` for every path. Otherwise, refreshing on a page like `/about` returns a 404.
+
+- **Netlify:** create `public/_redirects` containing `/*  /index.html  200`
+- **Vercel:** create `vercel.json` containing
+  `{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }`
+
+## Editor setup
+
+Install the Prettier and ESLint extensions for your editor and enable format on save.
