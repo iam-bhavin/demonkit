@@ -2,12 +2,24 @@ import { confirm, input, select } from "@inquirer/prompts";
 
 import { DEFAULT_PROJECT_NAME, PACKAGE_MANAGERS } from "../config/constants.js";
 import { getFrameworks, getStarters } from "../config/templates.js";
+import { resolveDestination } from "../generator/destination.js";
 import { logger } from "../ui/logger.js";
 import { validateProjectName } from "../utils/validation.js";
 
-function toPromptValidator(value) {
-  const result = validateProjectName(value.trim());
-  return result.valid || result.errors[0];
+async function validateNameInput(value) {
+  const name = value.trim();
+  const result = validateProjectName(name);
+
+  if (!result.valid) {
+    return result.errors[0];
+  }
+
+  try {
+    await resolveDestination(name);
+    return true;
+  } catch (error) {
+    return error.message;
+  }
 }
 
 async function resolveProjectName(projectNameArg) {
@@ -21,13 +33,14 @@ async function resolveProjectName(projectNameArg) {
       );
     }
 
+    await resolveDestination(name);
     return name;
   }
 
   const answer = await input({
     message: "Project name:",
     default: DEFAULT_PROJECT_NAME,
-    validate: toPromptValidator,
+    validate: validateNameInput,
   });
 
   return answer.trim();
