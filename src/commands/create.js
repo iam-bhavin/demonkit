@@ -1,7 +1,6 @@
-import { setTimeout as sleep } from "node:timers/promises";
-
 import { packageInfo } from "../config/package-info.js";
 import { resolveDestination } from "../generator/destination.js";
+import { generateProject } from "../generator/generate-project.js";
 import { resolveStarterDir } from "../generator/template-loader.js";
 import { askCreateOptions } from "../prompts/create-prompts.js";
 import { printWelcome } from "../ui/banner.js";
@@ -14,8 +13,6 @@ export async function createAction(projectName) {
   const options = await askCreateOptions({ projectName });
 
   // Fail early if the template is missing, before touching the user's disk.
-  // The folder is copied in Milestone 6.
-  // eslint-disable-next-line no-unused-vars
   const templateDir = await resolveStarterDir(options.starter);
 
   // Final check right before writing (the folder may have changed since the prompt).
@@ -29,8 +26,14 @@ export async function createAction(projectName) {
   logger.info(`Install:         ${options.install ? "yes" : "no"}`);
   logger.newline();
 
-  // TEMP (Milestone 3 demo): replace with real work in Milestone 6
-  await withSpinner("Preparing project...", () => sleep(1500), {
-    successText: "Project ready",
-  });
+  await withSpinner(
+    "Creating project...",
+    () =>
+      generateProject({
+        templateDir,
+        targetDir: destination.targetDir,
+        packageName: destination.packageName,
+      }),
+    { successText: "Project created" },
+  );
 }
