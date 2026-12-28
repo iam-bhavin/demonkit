@@ -1,10 +1,14 @@
+import path from "node:path";
+
 import { packageInfo } from "../config/package-info.js";
+import { cleanupProject, withCleanup } from "../generator/cleanup.js";
 import { resolveDestination } from "../generator/destination.js";
 import { generateProject } from "../generator/generate-project.js";
 import { resolveStarterDir } from "../generator/template-loader.js";
 import { askCreateOptions } from "../prompts/create-prompts.js";
 import { printWelcome } from "../ui/banner.js";
 import { logger } from "../ui/logger.js";
+import { printNextSteps } from "../ui/next-steps.js";
 import { withSpinner } from "../ui/spinner.js";
 
 export async function createAction(projectName) {
@@ -26,14 +30,39 @@ export async function createAction(projectName) {
   logger.info(`Install:         ${options.install ? "yes" : "no"}`);
   logger.newline();
 
-  await withSpinner(
-    "Creating project...",
+  const cleanup = async () => {
+    try {
+      await cleanupProject(destination);
+      logger.warn("Removed the incomplete project files.");
+    } catch {
+      logger.warn(
+        `Could not remove the incomplete project at ${destination.targetDir}. Please delete it manually.`,
+      );
+    }
+  };
+
+  await withCleanup(
     () =>
-      generateProject({
-        templateDir,
-        targetDir: destination.targetDir,
-        packageName: destination.packageName,
-      }),
-    { successText: "Project created" },
+      withSpinner(
+        "Creating project...",
+        () =>
+          generateProject({
+            templateDir,
+            targetDir: destination.targetDir,
+            packageName: destination.packageName,
+          }),
+        { successText: "Project created" },
+      ),
+    cleanup,
   );
+
+  printNextSteps({
+    cdPath: destination.isCurrentDir
+      ? null
+      : path.relative(process.cwd(), destination.targetDir),
+    packageManager: options.packageManager,
+    devScript: options.starter.devScript,
+    // Dependency installation is added in Milestone 7.
+    installed: false,
+  });
 }
