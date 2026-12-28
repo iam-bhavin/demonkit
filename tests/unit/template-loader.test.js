@@ -34,6 +34,6 @@ test("rejects a template path that escapes the starters folder", async () => {
 test("rejects a template path that is a file, not a folder", async () => {
   await assert.rejects(
     resolveStarterDir({ id: "file", path: "react/vite-tailwind/package.json" }),
-    /was not found/,
+    /is not a folder/,
   );
 });
