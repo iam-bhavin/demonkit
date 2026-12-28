@@ -202,10 +202,15 @@ deferred to the future list.
 
 ### 6.4 Minimum Node.js Version
 
-**Decision:** `"engines": { "node": ">=22.0.0" }`
+**Decision:** `"engines": { "node": "^22.22.2 || ^24.15.0 || >=26.0.0" }`
 
 **Reason:**
 
+- A package cannot support Node versions that its dependencies do not
+  support. The strictest dependencies (`@inquirer/prompts`,
+  `validate-npm-package-name`) require
+  `^22.22.2 || ^24.15.0 || >=26.0.0`, so DemonKit uses the same range.
+  Re-check this whenever a dependency gets a major update.
 - Node 20 reached end of life on 2026-04-30, so supporting it means
   supporting an unpatched runtime.
 - Node 22 is still a maintenance LTS until 2027-04-30, and many

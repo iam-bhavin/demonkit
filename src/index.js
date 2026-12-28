@@ -1,6 +1,6 @@
 import { Command } from "commander";
 import { packageInfo } from "./config/package-info.js";
-import { createAction } from "./command/create.js";
+import { createAction } from "./commands/create.js";
 
 export async function run(argv = process.argv) {
   const program = new Command();
