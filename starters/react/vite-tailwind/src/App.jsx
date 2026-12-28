@@ -1,4 +1,4 @@
-import { Rocket } from 'lucide-react'
+import { Rocket } from "lucide-react";
 
 function App() {
   return (
@@ -8,14 +8,14 @@ function App() {
         DemonKit React Starter
       </h1>
       <p className="text-slate-400">
-        Edit{' '}
+        Edit{" "}
         <code className="rounded bg-slate-800 px-1.5 py-0.5 text-sm text-slate-200">
           src/App.jsx
-        </code>{' '}
+        </code>{" "}
         to get started.
       </p>
     </main>
-  )
+  );
 }
 
-export default App
+export default App;
