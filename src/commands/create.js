@@ -14,10 +14,14 @@ import { logger } from "../ui/logger.js";
 import { printNextSteps } from "../ui/next-steps.js";
 import { withSpinner } from "../ui/spinner.js";
 
-export async function createAction(projectName) {
+export async function createAction(projectName, cliOptions = {}) {
   printWelcome(packageInfo.version);
 
-  const options = await askCreateOptions({ projectName });
+  const options = await askCreateOptions({
+    projectName,
+    yes: cliOptions.yes,
+    install: cliOptions.install,
+  });
 
   // Fail early if the template is missing, before touching the user's disk.
   const templateDir = await resolveStarterDir(options.starter);

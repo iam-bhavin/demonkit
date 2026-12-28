@@ -27,19 +27,26 @@ async function validateNameInput(value) {
   }
 }
 
-async function resolveProjectName(projectNameArg) {
+async function checkProjectName(name) {
+  const result = validateProjectName(name);
+
+  if (!result.valid) {
+    throw new CliError(
+      `Invalid project name "${name}": ${result.errors.join(", ")}`,
+    );
+  }
+
+  await resolveDestination(name);
+  return name;
+}
+
+async function resolveProjectName(projectNameArg, { yes }) {
   if (projectNameArg !== undefined) {
-    const name = projectNameArg.trim();
-    const result = validateProjectName(name);
+    return checkProjectName(projectNameArg.trim());
+  }
 
-    if (!result.valid) {
-      throw new CliError(
-        `Invalid project name "${name}": ${result.errors.join(", ")}`,
-      );
-    }
-
-    await resolveDestination(name);
-    return name;
+  if (yes) {
+    return checkProjectName(DEFAULT_PROJECT_NAME);
   }
 
   const answer = await input({
@@ -51,8 +58,8 @@ async function resolveProjectName(projectNameArg) {
   return answer.trim();
 }
 
-async function chooseOne(message, items) {
-  if (items.length === 1) {
+async function chooseOne(message, items, { yes }) {
+  if (items.length === 1 || yes) {
     logger.info(`${message} ${items[0].label}`);
     return items[0];
   }
@@ -67,32 +74,57 @@ async function chooseOne(message, items) {
   });
 }
 
-export async function askCreateOptions({ projectName: projectNameArg } = {}) {
+function pickDefaultPackageManager(available) {
+  const detected = detectPackageManager();
+
+  if (available.get(detected)) {
+    return detected;
+  }
+  return PACKAGE_MANAGERS.find((name) => available.get(name)) ?? "npm";
+}
+
+export async function askCreateOptions({
+  projectName: projectNameArg,
+  yes = false,
+  install: installFlag,
+} = {}) {
   // Start checking which package managers are installed right away,
   // so the result is ready by the time we ask.
   const availabilityPromise = getAvailablePackageManagers();
 
-  const projectName = await resolveProjectName(projectNameArg);
-  const framework = await chooseOne("Framework:", getFrameworks());
-  const starter = await chooseOne("Starter:", getStarters(framework.id));
+  const projectName = await resolveProjectName(projectNameArg, { yes });
+  const framework = await chooseOne("Framework:", getFrameworks(), { yes });
+  const starter = await chooseOne("Starter:", getStarters(framework.id), {
+    yes,
+  });
 
   const available = await availabilityPromise;
-  const detected = detectPackageManager();
+  const defaultPackageManager = pickDefaultPackageManager(available);
 
-  const packageManager = await select({
-    message: "Package manager:",
-    default: available.get(detected) ? detected : undefined,
-    choices: PACKAGE_MANAGERS.map((name) => ({
-      name,
-      value: name,
-      disabled: available.get(name) ? false : "(not installed)",
-    })),
-  });
+  const packageManager = yes
+    ? defaultPackageManager
+    : await select({
+        message: "Package manager:",
+        default: defaultPackageManager,
+        choices: PACKAGE_MANAGERS.map((name) => ({
+          name,
+          value: name,
+          disabled: available.get(name) ? false : "(not installed)",
+        })),
+      });
 
-  const install = await confirm({
-    message: "Install dependencies?",
-    default: true,
-  });
+  // --no-install always wins; --yes means "install"; otherwise ask.
+  let install;
+  if (installFlag === false) {
+    install = false;
+  } else if (yes) {
+    install = true;
+  } else {
+    install = await confirm({
+      message: "Install dependencies?",
+      default: true,
+    });
+  }
 
   return { projectName, framework, starter, packageManager, install };
 }
