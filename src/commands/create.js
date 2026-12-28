@@ -1,10 +1,12 @@
 import path from "node:path";
 
 import { packageInfo } from "../config/package-info.js";
+import { getInstallCommand } from "../config/package-managers.js";
 import { cleanupProject, withCleanup } from "../generator/cleanup.js";
 import { resolveDestination } from "../generator/destination.js";
 import { generateProject } from "../generator/generate-project.js";
 import { resolveStarterDir } from "../generator/template-loader.js";
+import { installDependencies } from "../installer/package-manager.js";
 import { askCreateOptions } from "../prompts/create-prompts.js";
 import { printWelcome } from "../ui/banner.js";
 import { logger } from "../ui/logger.js";
@@ -56,13 +58,38 @@ export async function createAction(projectName) {
     cleanup,
   );
 
+  let installError;
+
+  if (options.install) {
+    try {
+      await withSpinner(
+        `Installing dependencies with ${options.packageManager}...`,
+        () =>
+          installDependencies(options.packageManager, destination.targetDir),
+        {
+          successText: "Dependencies installed",
+          failText: "Dependency installation failed",
+        },
+      );
+    } catch (error) {
+      // The project itself is fine, so keep it and tell the user how to retry.
+      installError = error;
+    }
+  }
+
   printNextSteps({
     cdPath: destination.isCurrentDir
       ? null
       : path.relative(process.cwd(), destination.targetDir),
     packageManager: options.packageManager,
     devScript: options.starter.devScript,
-    // Dependency installation is added in Milestone 7.
-    installed: false,
+    installed: options.install && !installError,
   });
+
+  if (installError) {
+    throw new Error(
+      `${installError.message}\n\nThe project was created. Run "${getInstallCommand(options.packageManager)}" inside it to try again.`,
+      { cause: installError },
+    );
+  }
 }

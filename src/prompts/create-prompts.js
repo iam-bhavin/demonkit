@@ -3,6 +3,10 @@ import { confirm, input, select } from "@inquirer/prompts";
 import { DEFAULT_PROJECT_NAME, PACKAGE_MANAGERS } from "../config/constants.js";
 import { getFrameworks, getStarters } from "../config/templates.js";
 import { resolveDestination } from "../generator/destination.js";
+import {
+  detectPackageManager,
+  getAvailablePackageManagers,
+} from "../installer/package-manager.js";
 import { logger } from "../ui/logger.js";
 import { validateProjectName } from "../utils/validation.js";
 
@@ -63,13 +67,25 @@ async function chooseOne(message, items) {
 }
 
 export async function askCreateOptions({ projectName: projectNameArg } = {}) {
+  // Start checking which package managers are installed right away,
+  // so the result is ready by the time we ask.
+  const availabilityPromise = getAvailablePackageManagers();
+
   const projectName = await resolveProjectName(projectNameArg);
   const framework = await chooseOne("Framework:", getFrameworks());
   const starter = await chooseOne("Starter:", getStarters(framework.id));
 
+  const available = await availabilityPromise;
+  const detected = detectPackageManager();
+
   const packageManager = await select({
     message: "Package manager:",
-    choices: PACKAGE_MANAGERS.map((name) => ({ name, value: name })),
+    default: available.get(detected) ? detected : undefined,
+    choices: PACKAGE_MANAGERS.map((name) => ({
+      name,
+      value: name,
+      disabled: available.get(name) ? false : "(not installed)",
+    })),
   });
 
   const install = await confirm({
