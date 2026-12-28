@@ -2,6 +2,7 @@ import path from "node:path";
 
 import { packageInfo } from "../config/package-info.js";
 import { getInstallCommand } from "../config/package-managers.js";
+import { CliError } from "../errors/cli-error.js";
 import { cleanupProject, withCleanup } from "../generator/cleanup.js";
 import { resolveDestination } from "../generator/destination.js";
 import { generateProject } from "../generator/generate-project.js";
@@ -87,9 +88,9 @@ export async function createAction(projectName) {
   });
 
   if (installError) {
-    throw new Error(
-      `${installError.message}\n\nThe project was created. Run "${getInstallCommand(options.packageManager)}" inside it to try again.`,
-      { cause: installError },
-    );
+    throw new CliError(installError.message, {
+      hint: `The project was created. Run "${getInstallCommand(options.packageManager)}" inside it to try again.`,
+      cause: installError,
+    });
   }
 }

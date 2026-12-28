@@ -1,6 +1,7 @@
 import { execa } from "execa";
 
 import { PACKAGE_MANAGERS } from "../config/constants.js";
+import { CliError } from "../errors/cli-error.js";
 
 const OUTPUT_LINES_ON_FAILURE = 15;
 
@@ -42,7 +43,7 @@ export async function installDependencies(packageManager, cwd) {
       error.exitCode === undefined ? "" : ` with exit code ${error.exitCode}`;
     const output = lastLines(error.all);
 
-    throw new Error(
+    throw new CliError(
       `"${packageManager} install" failed${exitInfo}.${output ? `\n\n${output}` : ""}`,
       { cause: error },
     );

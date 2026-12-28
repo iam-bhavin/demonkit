@@ -2,6 +2,7 @@ import { confirm, input, select } from "@inquirer/prompts";
 
 import { DEFAULT_PROJECT_NAME, PACKAGE_MANAGERS } from "../config/constants.js";
 import { getFrameworks, getStarters } from "../config/templates.js";
+import { CliError } from "../errors/cli-error.js";
 import { resolveDestination } from "../generator/destination.js";
 import {
   detectPackageManager,
@@ -32,7 +33,7 @@ async function resolveProjectName(projectNameArg) {
     const result = validateProjectName(name);
 
     if (!result.valid) {
-      throw new Error(
+      throw new CliError(
         `Invalid project name "${name}": ${result.errors.join(", ")}`,
       );
     }

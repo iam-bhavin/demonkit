@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 
+import { CliError } from "../errors/cli-error.js";
 import { isPathInside } from "../utils/paths.js";
 import { validateProjectName } from "../utils/validation.js";
 
@@ -13,7 +14,8 @@ async function checkTargetDir(targetDir, projectName) {
       return { existedBefore: false };
     }
     if (error.code === "ENOTDIR") {
-      throw new Error(`"${projectName}" already exists as a file.`, {
+      throw new CliError(`"${projectName}" already exists as a file.`, {
+        hint: "Choose a different project name.",
         cause: error,
       });
     }
@@ -21,11 +23,14 @@ async function checkTargetDir(targetDir, projectName) {
   }
 
   if (entries.length > 0) {
-    throw new Error(
-      projectName === "."
-        ? "The current folder is not empty."
-        : `The folder "${projectName}" already exists and is not empty.`,
-    );
+    throw projectName === "."
+      ? new CliError("The current folder is not empty.", {
+          hint: "Run create-demonkit in an empty folder, or pass a project name.",
+        })
+      : new CliError(
+          `The folder "${projectName}" already exists and is not empty.`,
+          { hint: "Choose a different project name." },
+        );
   }
 
   return { existedBefore: true };
@@ -36,7 +41,7 @@ export async function resolveDestination(projectName, cwd = process.cwd()) {
   const targetDir = path.resolve(cwd, projectName);
 
   if (!isCurrentDir && !isPathInside(cwd, targetDir)) {
-    throw new Error("The project folder must be inside the current folder.");
+    throw new CliError("The project folder must be inside the current folder.");
   }
 
   const packageName = path.basename(targetDir);
@@ -45,8 +50,11 @@ export async function resolveDestination(projectName, cwd = process.cwd()) {
     const result = validateProjectName(packageName);
 
     if (!result.valid) {
-      throw new Error(
+      throw new CliError(
         `The current folder name "${packageName}" is not a valid package name (${result.errors[0]}).`,
+        {
+          hint: "Pass a project name instead, for example: create-demonkit my-app",
+        },
       );
     }
   }

@@ -7,4 +7,5 @@ export const packageInfo = {
   name: packageJson.name,
   version: packageJson.version,
   description: packageJson.description,
+  bugsUrl: packageJson.bugs?.url,
 };
