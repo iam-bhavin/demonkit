@@ -1,6 +1,6 @@
 {
   "name": "create-demonkit",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Scaffold new projects from DemonDev starter templates.",
   "type": "module",
   "engines": {

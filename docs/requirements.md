@@ -267,6 +267,22 @@ would conflict with pnpm/yarn/bun. Trade-off: installs are slightly
 less reproducible; versions in the template `package.json` are kept
 up to date with each DemonKit release.
 
+### 6.10 Distribution (v1.0.0)
+
+**Decision:** Release v1.0.0 through GitHub (git tags and GitHub
+Releases). Users run it with `npx github:iam-bhavin/demonkit` or
+`pnpm dlx github:iam-bhavin/demonkit`. Publishing to npm is postponed.
+
+**Reason:** npm account sign-up failed with an error on npm's side
+(December 2026). GitHub hosting needs no extra account, and the package
+contents are the same: npm packs a GitHub repo using the same `files`
+list as `npm publish`.
+
+**Trade-off:** Slower first run (the repo is downloaded and its
+dependencies installed), git is required, and the package isn't
+listed on npmjs.com. When the npm account works, run `npm publish` and
+add `npm create demonkit@latest` to the README.
+
 ## 7. Risks
 
 | ID  | Risk                                                                                       | Mitigation                                                                                                 |
@@ -313,7 +329,9 @@ demonkit/
 
 DemonKit v1 is successful when:
 
-- Developers can run `npm create demonkit@latest`.
+- Developers can run DemonKit with one command
+  (`npx github:iam-bhavin/demonkit`; `npm create demonkit@latest` once
+  published to npm, see 6.10).
 - The interactive CLI works correctly.
 - The React starter generates a working project (`npm run dev` works).
 - The generated project has a `.gitignore` and the correct `"name"`.
@@ -322,7 +340,8 @@ DemonKit v1 is successful when:
 - Existing user files are never modified.
 - Errors are handled with clear messages.
 - Automated tests pass on Node 22, 24, and 26.
-- The package is published to npm.
+- v1.0.0 is tagged and released on GitHub (npm publishing postponed,
+  see 6.10).
 - Documentation explains installation and usage.
 
 ## 10. Open Questions
@@ -336,7 +355,8 @@ DemonKit v1 is successful when:
 - **Product:** DemonKit
 - **Brand:** DemonDev
 - **npm package:** `create-demonkit`
-- **Command:** `npm create demonkit@latest`
+- **Command:** `npx github:iam-bhavin/demonkit` (later
+  `npm create demonkit@latest`, see 6.10)
 - **Tagline:** Start smarter. Build faster.
 
 ---
