@@ -31,7 +31,8 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "test": "node --test \"tests/**/*.test.js\"",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=\"tests/**\" \"tests/**/*.test.js\""
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=\"tests/**\" \"tests/**/*.test.js\"",
+    "prepublishOnly": "npm run lint && npm run format:check && npm test"
   },
   "bin": {
     "create-demonkit": "bin/index.js"
@@ -49,5 +50,19 @@
     "ora": "^10.0.0",
     "picocolors": "^1.1.1",
     "validate-npm-package-name": "^8.0.0"
-  }
+  },
+  "files": [
+    "bin",
+    "src",
+    "starters",
+    "!starters/**/node_modules",
+    "!starters/**/dist",
+    "!starters/**/.env",
+    "!starters/**/*.local",
+    "!starters/**/package-lock.json",
+    "!starters/**/pnpm-lock.yaml",
+    "!starters/**/yarn.lock",
+    "!starters/**/bun.lock",
+    "!starters/**/bun.lockb"
+  ]
 }
